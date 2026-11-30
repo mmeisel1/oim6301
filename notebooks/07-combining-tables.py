@@ -238,9 +238,9 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The ask is still the same so it will count 351 towns as above, what changes between question 1 and A.1 is what the table result shows. In question 1, we can see the total count but it has a restriction: limit to 5 and it's ordered by the total population descending order which is why we get the top 5 results dislayed in the table. When removing this limit, the total is the same because it doesn't change but what changes is what gets displayed in our table. In our question removing the limit, now it jumps to 36 pages of results since it is showing ALL 351 towns ordered by descending population
+    The query counts 351 rows, the same as the number of rows in towns. Removing LIMIT 5 only changes what the table displays: with the limit we see the top 5 towns by population, and without it we see all 351, which is why it now shows 36 pages. The join itself matches every town in both queries, and each town is matched with exactly one county: every town's county exists in counties, so no town is dropped, and each county name appears only once in counties, so no town is repeated. One town in gives one row out, so the join returns 351 rows.
 
-    For question 2, Nantucket’s share is 100% because Nantucket County has only one town, Nantucket, so the town’s population equals the county’s population.
+    For A.3, Nantucket's share is 100% because Nantucket County has only one town, Nantucket, so the town's population equals the county's population.
     """)
     return
 
