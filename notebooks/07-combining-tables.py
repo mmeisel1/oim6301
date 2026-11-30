@@ -756,6 +756,14 @@ def _(ask_server):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The join has 121,317 rows, the same as Sales.SalesOrderDetail, because every detail line belongs to exactly one order: its SalesOrderID matches one row in Sales.SalesOrderHeader. So the join keeps one row per detail line, without dropping or repeating any. An order with several lines appears once for each line, which is why the join has more rows than the 31,465 orders.
+    """)
+    return
+
+
 @app.cell
 def _(ask_server):
     ask_server("""
