@@ -249,7 +249,7 @@ def _(mo):
 def _(ask, towns_database):
     ask(towns_database, """
         SELECT t.name, t.county, t.population, c.population AS county_population,
-        ROUND(CAST(t.population AS FLOAT) / c.population * 100, 2) AS share_of_county_population
+        ROUND(CAST(t.population AS DOUBLE) / c.population * 100, 1) AS share_of_county_population
         FROM towns AS t
         JOIN counties AS c ON t.county = c.name
         ORDER BY share_of_county_population DESC
