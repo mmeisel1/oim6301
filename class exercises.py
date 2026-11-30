@@ -97,5 +97,15 @@ app._unparsable_cell(
 )
 
 
+app._unparsable_cell(
+    r"""
+    SELECT *
+    FROM towns
+    JOIN counties ON towns.county = counties.name
+    """,
+    name="_"
+)
+
+
 if __name__ == "__main__":
     app.run()
