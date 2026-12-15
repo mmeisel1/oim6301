@@ -15,7 +15,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.24.2"
 app = marimo.App(width="medium", sql_output="polars")
 
 
@@ -152,22 +152,19 @@ def _(mo):
     return
 
 
-@app.cell
-def _():
-    def make_town_name(counts, letters_looked_at, temperature, generator):
-        context = "^" * letters_looked_at
-        letters = []
-        for _ in range(30):
-            options = counts[context]
-            weights = [count ** (1 / temperature) for count in options.values()]
-            letter = generator.choices(list(options), weights=weights)[0]
-            if letter == "$":
-                break
-            letters.append(letter)
-            context = (context + letter)[-letters_looked_at:]
-        return "".join(letters)
-
-    return (make_town_name,)
+@app.function
+def make_town_name(counts, letters_looked_at, temperature, generator):
+    context = "^" * letters_looked_at
+    letters = []
+    for _ in range(30):
+        options = counts[context]
+        weights = [count ** (1 / temperature) for count in options.values()]
+        letter = generator.choices(list(options), weights=weights)[0]
+        if letter == "$":
+            break
+        letters.append(letter)
+        context = (context + letter)[-letters_looked_at:]
+    return "".join(letters)
 
 
 @app.cell(hide_code=True)
@@ -186,8 +183,40 @@ def _(mo):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    1. **My Prediction**: With 3 letters I expect fewer real towns, because it will be harder to find matches that contain all the letters.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Result**: 7 of 12 were real towns, so my prediction was wrong: I got more, not fewer. With 3 letters, few names share those letters, so the model has only one or two choices for the next letter and ends up copying real town names.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    2. **Temperature**: At 0.3 the names are short and repetitive (m twice, lots of -on endings), because the model almost always picks the most common next letter, and ending the name is common. At 2.0 the names are long and look like random letters, because rare letters get more of a chance, so it rarely picks the end of the name. Neither setting made a real town: 0 of 12 both times.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    3. A name that sounds real: whatham sounds like a Massachusetts town because it mixes Waltham and Chatham, and -ham is a common ending here. To tell it's not real, you would need to know the actual list of towns, or look it up. The name follows the patterns of real names, so it can't be caught just by how it sounds.
+    """)
+    return
+
+
 @app.cell
-def _(count_next_letters, make_town_name, random, town_names):
+def _(count_next_letters, random, town_names):
     LETTERS_LOOKED_AT = 1
     TEMPERATURE = 1.0
 
@@ -210,7 +239,7 @@ def _(mo):
 
 
 @app.cell
-def _(count_next_letters, make_town_name, pl, random, town_names):
+def _(count_next_letters, pl, random, town_names):
     _symbols = len(set("".join(town_names))) + 1
     _rows = []
     for _letters in range(1, 6):
@@ -234,6 +263,42 @@ def _(mo):
     With 5 letters there are more than 14 million possible contexts, and the names contain 1,786 of them. For 90% of those, only one letter ever came next, so the model has nothing to choose from and copies: 93% of what it writes is a real town. Counting either knows too little or only repeats what it saw.
 
     A real model looks at thousands of pieces of text before the next one, and there are about 100,000 different pieces. No collection of text has every combination, so counting cannot work at that size. The model needs to learn which contexts are *similar*, so that a context it never saw can borrow from ones it did. That is what a neural network does, and the next section trains one.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Going further**
+    """)
+    return
+
+
+@app.cell
+def _(count_next_letters, random):
+    _my_names = [
+        "Rare Beauty", "Fenty Beauty", "Glossier", "Drunk Elephant", "Tatcha",
+        "Summer Fridays", "Laneige", "Charlotte Tilbury", "Benefit", "Too Faced",
+        "Anastasia Beverly Hills", "Huda Beauty", "Olaplex", "Dior", "Clinique",
+        "Estee Lauder", "Kiehls", "Ouai", "Nars", "Urban Decay",
+        "Sol de Janeiro", "Supergoop", "The Ordinary", "Paula's Choice", "Glow Recipe",
+        "Youth to the People", "Kosas", "Ilia", "Milk Makeup", "Tower 28",
+    ]
+    MY_LETTERS = 3
+
+    _names = [_name.lower() for _name in _my_names]
+    _generator = random.Random(7)
+    _counts = count_next_letters(_names, MY_LETTERS)
+    _made = [make_town_name(_counts, MY_LETTERS, 1.0, _generator) for _ in range(12)]
+    _made, f"{sum(_m in _names for _m in _made)} of 12 are real brands"
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Going further(beauty brands): I trained the same model on 30 Sephora brands. With 1 letter the names were gibberish (0 of 12 real), with 2 letters it mixed real brands into new ones like solaneige (Sol de Janeiro + Laneige) and taste beauty (2 of 12 real), and with 3 letters it mostly copied (10 of 12 real). "Beauty" appears a lot because it is the most common word in the list. taste beauty could pass as a real brand, and you could only tell by checking the list of real brands, the same as with the towns.
     """)
     return
 
