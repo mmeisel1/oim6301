@@ -15,7 +15,7 @@
 
 import marimo
 
-__generated_with = "0.26.1"
+__generated_with = "0.24.2"
 app = marimo.App(width="medium", sql_output="polars")
 
 
@@ -271,7 +271,7 @@ def _(mo):
 
 @app.cell
 def _(datetime, pl, sales_clean):
-    def customer_table(cutoff, days=90):
+    def customer_table(cutoff, days=30):
         before = sales_clean.filter(pl.col("InvoiceDate") < cutoff)
         bought = pl.col("InvoiceDate").filter(~pl.col("cancelled"))
         customers = (
@@ -482,6 +482,26 @@ def _(mo):
     2. Do the same for `log_orders` alone. In a markdown cell under it, explain which of the two features tells the model more about whether a customer comes back, and the number that shows it.
 
     **Going further.** Change `days=90` in `customer_table` to `days=30` and run the notebook again. How do the baseline and the model change? In a markdown cell, explain why.
+    """)
+    return
+
+
+@app.cell
+def _(LogisticRegression, validation_accuracy):
+    validation_accuracy(LogisticRegression(), ["days_since_last"])
+    return
+
+
+@app.cell
+def _(LogisticRegression, validation_accuracy):
+    validation_accuracy(LogisticRegression(), ["log_orders"])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **A**: With days_since_last alone, the validation accuracy is 0.634. With log_orders alone, it is 0.685. So the number of orders tells the model more about whether a customer comes back: it is right for about 69 customers in 100, against about 63 with days since the last order. Both beat the baseline of about 0.51, and together they reach about 0.70, so each adds something the other doesn't.
     """)
     return
 
