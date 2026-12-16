@@ -436,6 +436,11 @@ def _(mo):
 
 
 @app.cell
+def _():
+    return
+
+
+@app.cell
 def _(mo, os):
     _env_file = mo.notebook_dir().parent / ".env"
     _gitignore = mo.notebook_dir().parent / ".gitignore"
@@ -479,7 +484,7 @@ def _():
     def text_of(model_reply):
         return "".join(block.text for block in model_reply.content if block.type == "text")
 
-    SENTENCE = "Two children, a house around 800,000 dollars, close to Boston."
+    SENTENCE = "Looking for a 3-bedroom near Wellesley, budget around $1.2 million."
     return SENTENCE, text_of
 
 
@@ -525,8 +530,7 @@ def _(MODEL, client, county_names, json, text_of):
     INSTRUCTIONS = (
         "Read what a home buyer wrote. Reply with JSON only, with two keys: "
         '"price", the price of the house in dollars as a number, and '
-        '"county", one of these Massachusetts counties: ' + ", ".join(county_names)
-        + ", or null if the buyer names no place in Massachusetts."
+        '"county", one of these Massachusetts counties: ' + ", ".join(county_names)    + ", or null if the buyer names no place in Massachusetts."
     )
 
     def read_json(text):
@@ -623,6 +627,14 @@ def _(ask):
         towns_in_county_with_fstring("x' OR '1'='1").height,
     ]
     return (towns_in_county_with_fstring,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    I wrote "Looking for a 3-bedroom near Wellesley, budget around $1.2 million." The model returned price 1,200,000 and county Norfolk, the same all three times, and Norfolk is correct because Wellesley is in Norfolk County. Naming a town worked better than "close to Boston", which could mean three different counties.
+    """)
+    return
 
 
 @app.cell(hide_code=True)
@@ -756,7 +768,7 @@ def _(mo):
 
 @app.cell
 def _(MODEL, PRIORITIES, client, text_of, towns_by_priority):
-    PRIORITY_SENTENCE = "We just want the smallest property tax bill we can find."
+    PRIORITY_SENTENCE = "We're on a tight budget and want the most affordable houses we can find."
 
     def choose_priority(sentence):
         model_reply = client.messages.create(
@@ -808,11 +820,11 @@ def _(re, towns_by_priority):
 
     norfolk_facts = facts_about(towns_by_priority("lowest tax", "Norfolk", 800_000), "Norfolk", 800_000)
     norfolk_facts
-    return norfolk_facts, numbers_not_given
+    return
 
 
-@app.cell
-def _(MODEL, client, norfolk_facts, numbers_not_given, text_of):
+app._unparsable_cell(
+    r"""
     def explain_result(facts):
         model_reply = client.messages.create(
             model=MODEL,
@@ -820,9 +832,7 @@ def _(MODEL, client, norfolk_facts, numbers_not_given, text_of):
             thinking={"type": "disabled"},
             system=(
                 "Explain these facts to a home buyer in two sentences. "
-                "Use only the numbers given, and compute no new ones."
-            ),
-            messages=[{"role": "user", "content": facts}],
+                "Use only the numbers given."        messages=[{"role": "user", "content": facts}],
         )
         return text_of(model_reply)
 
@@ -831,7 +841,9 @@ def _(MODEL, client, norfolk_facts, numbers_not_given, text_of):
         "explanation": norfolk_explanation,
         "numbers not in the facts": numbers_not_given(norfolk_explanation, norfolk_facts),
     }
-    return
+    """,
+    name="_"
+)
 
 
 @app.cell(hide_code=True)
@@ -846,6 +858,38 @@ def _(mo):
     5. In `explain_result`, delete *and compute no new ones*, and run it again. Does `numbers_not_given` list anything now?
 
     **Going further.** Ask your agent to add a third value, the number of bedrooms, to the JSON and to `check_values`.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    1 change SENTENCE .I wrote "Looking for a 3-bedroom near Wellesley, budget around $1.2 million." The model returned price 1,200,000 and county Norfolk, the same all three times, and Norfolk is correct because Wellesley is in Norfolk County. Naming a town worked better than "close to Boston", which could mean three different counties.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    2. New sentence. I wrote "We have two kids and about $900,000 to spend." The model put None in county all three times and kept the price, 900,000, so it did not guess a place. find_towns then asked "Which part of Massachusetts?" instead of showing towns. In Marma Radar, if a user's question names no beauty category, the product should not guess one. It should ask them to pick a category (skin care, makeup, fragrance or hair care), because a guessed category would show trends they didn't ask about.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    3. I changed "county" to "town" in INSTRUCTIONS. The model replied with a "town" key instead of "county", but the value was still "Norfolk", because the rest of the instructions still listed counties. check_values did not catch it: it looks for a "county" key, finds none, treats that as "no place named", and passes. So find_towns asked "Which part of Massachusetts?" even though I said Wellesley. One word broke the step without any error, so the check should also require the exact keys it expects.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    4. I wrote "We're on a tight budget and want the most affordable houses we can find." and predicted "cheapest homes". The model picked "cheapest homes", so my prediction was right, and the towns came back sorted by typical home value, starting with Bellingham at about $490,000. With "We need to be close to a commuter train", which fits no label, the model still picked "highest income", because the instructions force it to choose one of the three labels, and the code accepted it since it is a valid label. To let it say nothing fits, I would add a fourth label such as "none of these" to the instructions, and have the code treat that label like None, so the product asks the buyer again instead of showing the wrong towns.
     """)
     return
 
