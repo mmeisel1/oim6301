@@ -642,14 +642,6 @@ def _(ask):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    I wrote "Looking for a 3-bedroom near Wellesley, budget around $1.2 million." The model returned price 1,200,000 and county Norfolk, the same all three times, and Norfolk is correct because Wellesley is in Norfolk County. Naming a town worked better than "close to Boston", which could mean three different counties.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     Norfolk has 28 towns. `x' OR '1'='1` returns all 351, which is SQL injection, as in notebook 8. A user cannot type into this query directly. The model writes the county, so the question is whether a user can get the model to write that.
 
     🙋 Predict what the model will put in `county` for the sentence in the next cell.
@@ -907,7 +899,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    5.I deleted "and compute no new ones" and ran it [3] times. numbers_not_given listed nothing each time: the model only used the numbers in the facts ($800,000, $7,800, Canton, 28 towns). That doesn't make the instruction useless, because the model picks words by probability, and the next run could still compute a new number, such as the gap between the lowest and highest tax. The check is what catches that, not the instruction alone.
+    5. I deleted "and compute no new ones" and ran it once. numbers_not_given listed nothing: the model only used the numbers in the facts ($800,000, $7,800, Canton, 28 towns). That doesn't make the instruction useless, because the model picks words by probability, and the next run could still compute a new number, such as the gap between the lowest and highest tax. The check is what catches that, not the instruction alone.
     """)
     return
 
