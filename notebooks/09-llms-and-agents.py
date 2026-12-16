@@ -941,6 +941,7 @@ def _():
         ("a town named like another county", "Something in Franklin, around 450k.", 450_000, "Norfolk"),
         ("part of Boston", "A condo in Dorchester for $550,000.", 550_000, "Suffolk"),
         ("no place at all", "We have two kids and about $800,000 to spend.", 800_000, None),
+        ("a misspelled town", "Looking near Welesley for about $1.1 million.", 1_100_000, "Norfolk"),
     ]
     len(TEST_SENTENCES)
     return (TEST_SENTENCES,)
@@ -1001,6 +1002,22 @@ def _(mo):
     2. In a markdown cell, write the count, the cost of one request, and what that cost would be if 1,000 people used your product once a day for a month.
 
     **Going further.** Write a second version of `INSTRUCTIONS`, such as one that gives an example sentence and its JSON. Run the same sentences with each version and compare the count and the cost.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    1. I added a misspelled town: "Looking near Welesley for about $1.1 million.", with the answer 1,100,000 Norfolk written before running it. The model gave exactly that, so it read "Welesley" as Wellesley. For my product that's mostly what I'd want, because users make typos. But it's a guess: a typo close to two real names could be "corrected" into the wrong one, so the product should show the user which place it understood, so they can catch a wrong guess. The test also shows the model got Franklin wrong (Franklin County instead of the town of Franklin in Norfolk), so 6 of 7 were right.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    2. 6 of 7 sentences came back right; the one it missed was Franklin, which it put in Franklin County instead of Norfolk. The whole test used 884 input tokens and 159 output tokens and cost at most $0.000912, so one request costs about $0.00013. If 1,000 people used my product once a day for a month, that's 30,000 requests, or about $3.91 a month at the highest price. Most of the input tokens are the instructions, which are sent again with every request.
     """)
     return
 
