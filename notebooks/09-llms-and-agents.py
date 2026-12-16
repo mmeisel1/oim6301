@@ -528,9 +528,11 @@ def _(mo):
 @app.cell
 def _(MODEL, client, county_names, json, text_of):
     INSTRUCTIONS = (
-        "Read what a home buyer wrote. Reply with JSON only, with two keys: "
-        '"price", the price of the house in dollars as a number, and '
-        '"county", one of these Massachusetts counties: ' + ", ".join(county_names)    + ", or null if the buyer names no place in Massachusetts."
+        "Read what a home buyer wrote. Reply with JSON only, with three keys: "
+        '"price", the price of the house in dollars as a number, '
+        '"county", one of these Massachusetts counties: ' + ", ".join(county_names)
+        + ", or null if the buyer names no place in Massachusetts, and "
+        '"bedrooms", the number of bedrooms as a whole number, or null if the buyer does not say.'
     )
 
     def read_json(text):
@@ -598,11 +600,19 @@ def _(county_names):
         asked_county = values.get("county")
         if asked_county is not None and asked_county not in county_names:
             problems.append(f"not a county in the database: {asked_county!r}")
+        asked_bedrooms = values.get("bedrooms")
+        if asked_bedrooms is not None and (
+            not isinstance(asked_bedrooms, int)
+            or isinstance(asked_bedrooms, bool)
+            or not 1 <= asked_bedrooms <= 10
+        ):
+            problems.append(f"the bedrooms are not a whole number from 1 to 10: {asked_bedrooms!r}")
         return problems
 
     [
-        check_values({"price": 800_000, "county": "Norfolk"}),
+        check_values({"price": 800_000, "county": "Norfolk", "bedrooms": 3}),
         check_values({"price": "about 800k", "county": "Boston"}),
+        check_values({"price": 800_000, "county": "Norfolk", "bedrooms": "three"}),
     ]
     return (check_values,)
 
@@ -898,6 +908,14 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     5.I deleted "and compute no new ones" and ran it [3] times. numbers_not_given listed nothing each time: the model only used the numbers in the facts ($800,000, $7,800, Canton, 28 towns). That doesn't make the instruction useless, because the model picks words by probability, and the next run could still compute a new number, such as the gap between the lowest and highest tax. The check is what catches that, not the instruction alone.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Going further**: I added "bedrooms" to the JSON and to check_values. For my Wellesley sentence the model returned 3 bedrooms. The check allows null when the buyer doesn't say, and flags anything that isn't a whole number from 1 to 10, such as "three".
     """)
     return
 
