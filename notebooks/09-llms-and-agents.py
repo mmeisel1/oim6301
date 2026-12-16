@@ -820,11 +820,11 @@ def _(re, towns_by_priority):
 
     norfolk_facts = facts_about(towns_by_priority("lowest tax", "Norfolk", 800_000), "Norfolk", 800_000)
     norfolk_facts
-    return
+    return norfolk_facts, numbers_not_given
 
 
-app._unparsable_cell(
-    r"""
+@app.cell
+def _(MODEL, client, norfolk_facts, numbers_not_given, text_of):
     def explain_result(facts):
         model_reply = client.messages.create(
             model=MODEL,
@@ -832,7 +832,9 @@ app._unparsable_cell(
             thinking={"type": "disabled"},
             system=(
                 "Explain these facts to a home buyer in two sentences. "
-                "Use only the numbers given."        messages=[{"role": "user", "content": facts}],
+                "Use only the numbers given."
+            ),
+            messages=[{"role": "user", "content": facts}],
         )
         return text_of(model_reply)
 
@@ -841,9 +843,7 @@ app._unparsable_cell(
         "explanation": norfolk_explanation,
         "numbers not in the facts": numbers_not_given(norfolk_explanation, norfolk_facts),
     }
-    """,
-    name="_"
-)
+    return
 
 
 @app.cell(hide_code=True)
@@ -890,6 +890,14 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     4. I wrote "We're on a tight budget and want the most affordable houses we can find." and predicted "cheapest homes". The model picked "cheapest homes", so my prediction was right, and the towns came back sorted by typical home value, starting with Bellingham at about $490,000. With "We need to be close to a commuter train", which fits no label, the model still picked "highest income", because the instructions force it to choose one of the three labels, and the code accepted it since it is a valid label. To let it say nothing fits, I would add a fourth label such as "none of these" to the instructions, and have the code treat that label like None, so the product asks the buyer again instead of showing the wrong towns.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    5.I deleted "and compute no new ones" and ran it [3] times. numbers_not_given listed nothing each time: the model only used the numbers in the facts ($800,000, $7,800, Canton, 28 towns). That doesn't make the instruction useless, because the model picks words by probability, and the next run could still compute a new number, such as the gap between the lowest and highest tax. The check is what catches that, not the instruction alone.
     """)
     return
 
