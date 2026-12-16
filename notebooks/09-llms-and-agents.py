@@ -369,6 +369,30 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    1: The loss started at about 3.1 and fell to around 2, jumping up and down because each step trains on one name. Some of the names it made up: bongham, angham, wentham, bratham, marngham, neston.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    2: Nobody told it that Massachusetts towns often end in -ham (Waltham, Chatham) or -ton (Boston, Milton), but many of its names end that way: bongham, angham, wentham, bratham, marngham, neston. It learned the ending from the 351 names.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    3. At temperature 1.0 the names got stranger (easthbrkfilesher, nyunorwl, even just "a") and the -ham pattern mostly disappeared, because less likely letters get picked more often. With only 200 steps the loss stayed higher (about 2.65) and the names looked almost random (nlndter, icsrmor), because the model had not trained long enough to learn which letters go together.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     > **Advanced**
     >
     > microgpt prints `num params: 4192` when it starts. Each token is one of 27: the 24 letters in the town names, the space, the hyphen and the marker for the start and end of a name. The model keeps 16 numbers for each token, and the parameters are its tables of numbers added together:
