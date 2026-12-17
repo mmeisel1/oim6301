@@ -271,7 +271,7 @@ def _(mo):
 
 @app.cell
 def _(datetime, pl, sales_clean):
-    def customer_table(cutoff, days=30):
+    def customer_table(cutoff, days=90):
         before = sales_clean.filter(pl.col("InvoiceDate") < cutoff)
         bought = pl.col("InvoiceDate").filter(~pl.col("cancelled"))
         customers = (
@@ -502,6 +502,14 @@ def _(LogisticRegression, validation_accuracy):
 def _(mo):
     mo.md(r"""
     **A**: With days_since_last alone, the validation accuracy is 0.634. With log_orders alone, it is 0.685. So the number of orders tells the model more about whether a customer comes back: it is right for about 69 customers in 100, against about 63 with days since the last order. Both beat the baseline of about 0.51, and together they reach about 0.70, so each adds something the other doesn't.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Going further**: With days=30, only 28% of customers bought again within 30 days, instead of 49% within 90. The baseline, which always answers "no", jumps from 0.51 to 0.72, because "no" is now right for most customers. The model rises from 0.70 to 0.78, but it now beats the baseline by only about 5 points instead of 19. A shorter window makes accuracy look higher while the model adds less, so accuracy has to be compared with the baseline, never read alone.
     """)
     return
 
