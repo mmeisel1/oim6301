@@ -282,6 +282,7 @@ def _(datetime, pl, sales_clean):
                 pl.col("InvoiceNo").filter(~pl.col("cancelled")).n_unique().alias("orders"),
                 pl.col("amount").sum().round(2).alias("spend"),
                 (pl.col("Country").first() == "United Kingdom").cast(pl.Int8).alias("uk"),
+                pl.col("StockCode").filter(~pl.col("cancelled")).n_unique().log().alias("log_products"),
             )
             .filter(pl.col("orders") > 0, pl.col("spend") > 0)
         )
@@ -739,6 +740,26 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     **B**.3: I would give the marketing team the logistic regression on days since the last order and number of orders. It has the highest validation accuracy, 0.70, against 0.69 for the limited random forest, 0.66 for gradient boosting, about 0.64 for the plain random forest and 0.51 for the baseline. The more flexible models use more features and still do worse, because they overfit (gradient boosting is right 0.83 of the time on its training customers but only 0.66 on new ones). The logistic regression is also the easiest to explain: fewer days since the last order and more orders both raise the chance a customer comes back.
+    """)
+    return
+
+
+@app.cell
+def _(LogisticRegression, first_features, validation_accuracy):
+    {
+        "recency + frequency": validation_accuracy(LogisticRegression(), first_features),
+        "+ products": validation_accuracy(
+            LogisticRegression(), first_features + ["log_products"]
+        ),
+        "products alone": validation_accuracy(LogisticRegression(), ["log_products"]),
+    }
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Going Further**: added the number of different products each customer bought (as a logarithm) to customer_table. On its own it predicts better than the baseline (0.648 against 0.51), but adding it to recency and frequency does not help: 0.693 against 0.695. Customers who buy many different products are mostly the ones who place many orders, so the new feature repeats what log_orders already tells the model.
     """)
     return
 
