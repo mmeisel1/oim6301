@@ -916,6 +916,27 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    **C**.1: Marma Radar could predict two things:
+
+    Next month's search interest for a category (a number). This would show brands when each category's demand will peak, so they can plan launches, marketing budgets and their calendar around it. Each row is one category in one month, from monthly_interest.csv: 4 categories × 60 months, December 2021 to November 2026. The features would be the interest in the last few months, the interest in the same month last year, and the month of the year, which captures seasonality such as fragrance peaking before the holidays. The target is the interest the next month, which is known for every month except the last one.
+    Whether a category or product keeps rising or drops next month (a category: up or down). The rows are the same, plus the 8 products in product_interest.csv, with features such as the change over the last 1, 3 and 12 months.
+
+    Spotting the biggest and fastest-growing trends within each category doesn't need a model: the data already says how much each trend grew (increase_pct in the Google data, yearly_change_pct in Pinterest), so a query can sort by it. A model is only needed for what nobody knows yet, such as next month.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **C**.2: For next month's interest, the baseline is the same month last year: seasonality is strong in beauty, so a model has to beat "December looks like last December" to be worth using. For up or down, the baseline is "it keeps going the way it went last month". I would test the model the way notebook 10 does, by time: train on the months up to November 2025 and test once on the last 12 months, which the model never saw, then show each prediction with that test result. One limit: 240 rows is very little data, so the result could change a lot from one year to the next, and I would tell users to trust the direction more than the exact number.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     # 9. Traditional Machine Learning and Deep Learning
 
     **Deep learning** trains a **neural network**, a model made of many layers of simple calculations, on large amounts of raw data. The language model in notebook 9 is one.
