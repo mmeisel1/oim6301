@@ -698,6 +698,51 @@ def _(mo):
     return
 
 
+@app.cell
+def _(more_features, validation_accuracy):
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    validation_accuracy(HistGradientBoostingClassifier(random_state=0), more_features)
+    round(validation_accuracy(HistGradientBoostingClassifier(random_state=0), more_features), 2)
+    return (HistGradientBoostingClassifier,)
+
+
+@app.cell
+def _(
+    HistGradientBoostingClassifier,
+    accuracy_score,
+    more_features,
+    training_features,
+):
+    boosting_model = HistGradientBoostingClassifier(random_state=0).fit(
+        training_features.select(more_features), training_features["bought_again"]
+    )
+    round(
+        accuracy_score(
+            training_features["bought_again"],
+            boosting_model.predict(training_features.select(more_features)),
+        ),
+        3,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **B**.2: On the training customers it learned from, the gradient boosting model is right 0.831 of the time, but on customers it did not train on, only 0.66. That gap of about 17 points means it is overfitting: it learned some of the noise in the training customers, which doesn't carry over to new ones. It overfits less than the plain random forest (1.0 against about 0.64), but more than the logistic regression.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **B**.3: I would give the marketing team the logistic regression on days since the last order and number of orders. It has the highest validation accuracy, 0.70, against 0.69 for the limited random forest, 0.66 for gradient boosting, about 0.64 for the plain random forest and 0.51 for the baseline. The more flexible models use more features and still do worse, because they overfit (gradient boosting is right 0.83 of the time on its training customers but only 0.66 on new ones). The logistic regression is also the easiest to explain: fewer days since the last order and more orders both raise the chance a customer comes back.
+    """)
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
